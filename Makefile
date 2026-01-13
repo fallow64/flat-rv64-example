@@ -5,7 +5,7 @@ ABI := lp64
 # Toolchain
 CC      ?= clang
 OBJCOPY ?= llvm-objcopy
-CFLAGS  += -O2 -Wall -Wextra -ffreestanding -nostdlib
+CFLAGS  += -O2 -Wall -Wextra -ffreestanding -nostdlib -fno-builtin
 LDFLAGS += -fuse-ld=lld -Wl,-T,linker_script.ld -nostdlib
 
 # Add target-specific flags
@@ -16,8 +16,8 @@ LDFLAGS += --target=$(TARGET) -march=$(ARCH) -mabi=$(ABI)
 SRC_DIR   := src
 BUILD_DIR := build
 
-# Files
-SRCS   := $(wildcard $(SRC_DIR)/**.c)
+# Files - find all .c files recursively
+SRCS   := $(shell find $(SRC_DIR) -name '*.c')
 OBJS   := $(SRCS:$(SRC_DIR)/%.c=$(BUILD_DIR)/%.o)
 ELF    := $(BUILD_DIR)/app.elf
 BIN    := $(BUILD_DIR)/app.bin
@@ -34,7 +34,8 @@ $(BIN): $(ELF)
 	$(OBJCOPY) -O binary $< $@
 
 # Compile objects
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
+	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # Ensure build directory exists

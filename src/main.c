@@ -1,14 +1,11 @@
 #include "sys/stdio.h"
 #include "sys/stdlib.h"
 
+extern void extreme_start(void);
+extern void advanced_start(void);
+
 void _start() {
-    puts("Hello, RISC-V world!");
-
-    puts("Type something:");
-    char buf[128];
-    gets(buf, sizeof(buf));
-    puts("You typed:");
-    puts(buf);
-
-    exit(0);
+    extreme_start();
+    advanced_start();
+    return;
 }
